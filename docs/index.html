@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>速度、身体与负载 | BodyGen 实验二</title>
+<style>
+*{box-sizing:border-box}body{background:#eef3f6;color:#193247;margin:0;font:16px/1.82 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+nav{background:#102b3d;color:#fff;display:flex;gap:1.45em;align-items:center;padding:12px max(4vw,calc((100vw - 1080px)/2));white-space:nowrap;overflow:auto}
+nav a{color:#bfe8e6;text-decoration:none;font-size:14px}nav b{letter-spacing:.08em}
+main{max-width:1150px;margin:auto;padding:28px clamp(16px,5vw,68px) 72px;background:white}
+h1,h2,h3{line-height:1.42;text-wrap:balance}h1{font-size:clamp(27px,4vw,40px);margin:24px 0 6px}
+h2{margin:48px 0 20px;padding-top:22px;border-top:2px solid #0c797b;font-size:25px}h3{margin:32px 0 12px}
+a{color:#00666e;text-underline-offset:.21em}strong{color:#123b51}p{margin:14px 0}li{padding:3px 0}
+.wide{overflow-x:auto;margin:18px 0}table{border-collapse:collapse;font-size:14px;line-height:1.65;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;border-bottom:1px solid #dce5e9;min-width:76px}th{background:#e4f3f2;color:#134c50}tr:nth-child(even){background:#f6f9fa}
+img{display:block;width:100%;height:auto;margin:28px auto}code{background:#f0f5f6;overflow-wrap:anywhere}
+#watch{border-radius:14px;padding:22px;background:#112f43;color:white;margin-bottom:24px}#watch h3{margin:0 0 14px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}figure{margin:0}video{display:block;width:100%;aspect-ratio:4/3;margin:7px 0;background:#091b28;border-radius:6px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin:15px 0}
+button,select{padding:7px 12px;border-radius:6px;border:0;font:inherit;font-size:14px;cursor:pointer}button{background:#b5efde;color:#102f41;font-weight:600}#stop{background:#eee}
+small,figcaption{color:#c6dce7;font-size:14px}
+@media(max-width:760px){.tiles{grid-template-columns:1fr}main{font-size:15px}#watch{padding:15px}table{min-width:640px}}
+@media print{body,main{background:white;font-size:10pt}nav,#watch{display:none}h2,h3{break-after:avoid}tr,img{break-inside:avoid}.wide{overflow:visible}th,td{font-size:8pt;min-width:0;padding:4px}img{max-height:65vh;object-fit:contain}}
+</style></head><body>
+<nav><b>BODYGEN / 02</b><a href="#part1">方法</a><a href="#part2">搜索空间</a><a href="#part3">评估</a><a href="#part4">身体</a><a href="#part5">负载</a><a href="#watch">同步视频</a><a href="#part7">结论</a></nav>
+<main><h1>BodyGen 机器人身体设计实验报告</h1>
+<p><strong>实验二 · 方向二　任务与搜索空间</strong>　｜　速度跟踪、尺寸约束与负载适应性</p>
+<p><a href="../README.md">代码与复现步骤</a> · <a href="../results/summary.csv">全部统计表</a> · <a href="#watch">本地视频对照页</a> · <a href="video/speed8_narrow_100_20000.mp4">失稳案例视频</a></p>
+<h2>摘要</h2>
+<p>同样要跑到 5 m/s，哪种身体更适合搬东西？答案取决于货物怎么称。按各自身体质量加重 50%，窄空间机器人平均每步偏离目标 <strong>0.634 m/s</strong>，原空间机器人偏离 <strong>0.874 m/s</strong>。给两者都装上 1 kg，原空间的误差降为 <strong>0.750 m/s</strong>，窄空间的误差升为 <strong>1.026 m/s</strong>。窄空间机器人自身较轻，在第一种测试中少搬了约 0.24 kg。这一结果说明，评估时需要同时说明负载比例和实际质量。</p>
+<p>本实验用 BodyGen 从同一个五节点身体出发，在 2、5、8 m/s 和两套尺寸范围下分别训练，共得到六对身体与控制器。<strong>训练时均为空载，负载仅在训练结束后加入。</strong> 因此，实验可以回答速度任务和尺寸约束对应什么身体、面对新负载能否维持运动。要研究带载训练会长出什么新身体，还需要让负载参与优化。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>最关心的问题</th>
+<th>本次观测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>尺寸限制越小越好吗</td>
+<td>空载 2 m/s 的窄空间平均绝对误差略低，5 和 8 m/s 均为原空间更低。</td>
+</tr>
+<tr>
+<td>高速是否需要更多连杆</td>
+<td>两套范围内，高速模型都有更多节点。8 m/s 窄空间达到 29 节点上限，但加重 50% 后仅 4/20 次跑满，原空间为 18/20。</td>
+</tr>
+<tr>
+<td>固定搬 1 kg 时选谁</td>
+<td>在本次六个模型中，三个速度档的原空间模型误差均较低。只有 2 m/s 原空间达到严格跟速标准的比例超过九成，具体为 19/20。</td>
+</tr>
+<tr>
+<td>跑满是否等于完成任务</td>
+<td>2 m/s 原空间加重 100% 后 20/20 跑满，均速仅 1.576 m/s，严格跟速达标 0/20。</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="四档相对负载与统一货重下的误差和完整回合" src="figures/payload.png" /></p>
+<h2 id="part1">1　从跑得快到跑得准</h2>
+<h3>1.1　前期实验与选速依据</h3>
+<p>原任务奖励前进速度，扣除一小部分控制代价。它能测出模型在这一奖励下学会跑多快，却无法回答机器人能否稳定地跟住某个速度。为此，把奖励峰值从越快越好改到指定速度，再观察身体是否随速度变化。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>历史任务</th>
+<th style="text-align: right;">训练种子</th>
+<th style="text-align: right;">轮数</th>
+<th style="text-align: right;">训练环境步</th>
+<th>记录与用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原始 baseline</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">59,958,978</td>
+<td>最后一轮训练内评估回报 9,185.33，仅作训练参考</td>
+</tr>
+<tr>
+<td>原始 baseline</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">59,810,224</td>
+<td>20 次平均 11.1134 m/s，25 节点，全部跑满</td>
+</tr>
+<tr>
+<td>跟踪 0.5 m/s</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">10,165,869</td>
+<td>20 次均速 0.4836，MAE 0.0390 m/s，13 节点</td>
+</tr>
+<tr>
+<td>跟踪 1.5 m/s</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">10,294,839</td>
+<td>20 次均速 1.5387，MAE 0.0661 m/s，22 节点</td>
+</tr>
+</tbody>
+</table></div>
+<p>11.1134 m/s 是一个已训练模型的<strong>平均速度</strong>，尚不能据此确定物理极限。0.5 与 1.5 m/s 都集中在低速段。正式实验取 2、5、8 m/s，分别约为参考速度的 18%、45%、72%，相邻档间隔相同。前期三组测试使用 10000–10019 的重置种子，训练预算和奖励也有差异，因此不与正式组按回报排名。见<a href="../data/history/">历史评估数据</a>。</p>
+<h3>1.2　一次训练回合如何产生一个身体</h3>
+<p>以 5 m/s 原空间为例。训练开始时，输入是<a href="../data/bodies/initial.xml">五节点初始身体</a>，中央球体连着四段胶囊形连杆。目标速度由<a href="../source/design_opt/cfg/crawler_speed5_original.yml">任务配置</a>给定。每组模型有各自的权重，测试时没有向同一个模型随意切换目标速度。</p>
+<ol>
+<li><strong>先定连接关系。</strong> <a href="../source/design_opt/envs/ant.py">AntEnv.reset_model</a> 还原身体。策略读取节点深度、索引、已有几何参数等信息。<a href="../source/design_opt/models/bodygen_policy.py">骨架策略</a>连续决策 5 次。每次可以保持、添加子节点或删除允许移除的叶节点。环境检查合法性，再把新结构编译成 MuJoCo 模型。</li>
+<li><strong>再定尺寸与驱动。</strong> 第 6 次决策为各节点给出参数调整量。<a href="../source/khrylib/robot/xml_robot.py">XML 机器人模块</a>把归一化动作映射到尺寸范围，更新 x、y 偏移、半径、起点延伸和电机传动比。每新增一段从属连杆，相应地多一个铰链和执行器。此例最终有 25 个身体节点、24 个铰链。</li>
+<li><strong>让身体实际运动。</strong> 进入 execution 后给初始姿态与速度施加均匀扰动（各分量 ±0.1，根节点高度随后固定为 0.4 m），控制策略根据实时状态为各关节输出动作。仿真每 0.01 秒积分一次，4 次积分后测一次躯干沿 x 轴的位移，除以 0.04 秒得到速度。每回合最多 1,000 个控制步，即 40 秒。姿态倾角达到 60°、根节点高度超出开区间 (0, 2) m 或状态非有限时终止。</li>
+<li><strong>用运动结果更新设计。</strong> 设计步骤的即时奖励为零。控制阶段的回报通过优势估计与价值网络传回设计决策。<a href="../runner.py">训练入口</a>组织并行采样、PPO 更新、轮内评估和检查点保存。训练时允许采样探索，最终<a href="../evaluate.py">评估</a>固定网络、观测归一化统计和动作选择方式，不进行梯度更新。</li>
+</ol>
+<p>骨架、尺寸、控制三阶段分别用三层、隐藏维度 64 的 Transformer 处理不同长度的节点序列。价值网络估计当前状态后续能获得的回报。这里采用深度强化学习联合优化形态和动作，物理仿真提供反馈。本文没有进行图网络与 Transformer 的对比。</p>
+<h3>1.3　奖励为何能区分过快和过慢</h3>
+<p>每个控制步的奖励为</p>
+<p><code>r = exp(−((vₓ − v*) / (0.5 × v*))²) − 0.0001 × mean(u²)</code></p>
+<p>其中 v* 是目标速度，u 是交给仿真的控制向量。以 5 m/s 为例，忽略控制项，跑 5 m/s 得 1 分，跑 4 或 6 m/s 都约得 0.852 分，跑 2.5 或 7.5 m/s 都约得 0.368 分。速度过高同样扣分。核宽随目标速度变化，因此相同相对误差对应相同的跟踪奖励。控制项只惩罚指令幅值，不能换算为实际耗电量。</p>
+<h2 id="part2">2　任务变量、身体搜索范围与实验预算</h2>
+<p><strong>任务变量</strong>决定机器人需要完成什么。<strong>身体搜索范围</strong>决定它能通过哪些结构变化去完成任务。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th>原空间 original</th>
+<th>窄空间 narrow</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>训练目标</td>
+<td>2、5、8 m/s</td>
+<td>同左</td>
+<td>一个速度独立训练一个模型</td>
+</tr>
+<tr>
+<td>训练负载</td>
+<td>0 kg</td>
+<td>0 kg</td>
+<td>不提供额外货物或负载观测</td>
+</tr>
+<tr>
+<td>评估负载</td>
+<td>0%、25%、50%、100% 自重及固定 1 kg</td>
+<td>同左</td>
+<td>配对测试已有策略</td>
+</tr>
+<tr>
+<td>连杆偏移 x、y</td>
+<td>每轴 −0.50 至 0.50 m</td>
+<td>每轴 −0.45 至 0.45 m</td>
+<td>分量边界，实际杆长可超过单轴上限</td>
+</tr>
+<tr>
+<td>胶囊半径</td>
+<td>0.03–0.10 m</td>
+<td>0.06–0.09 m</td>
+<td>窄空间同时去掉特别细、特别粗的候选</td>
+</tr>
+<tr>
+<td>起点延伸 ext_start</td>
+<td>0–0.20 m</td>
+<td>0–0.10 m</td>
+<td>调节胶囊相对连接点的延伸量</td>
+</tr>
+<tr>
+<td>电机传动比 gear</td>
+<td>20–400</td>
+<td>20–400</td>
+<td>允许策略调整，不代表实际关节扭矩</td>
+</tr>
+<tr>
+<td>骨架与铰链</td>
+<td>最多 29 节点，28 个铰链</td>
+<td>同左</td>
+<td>保留四条主枝，每个可扩展节点最多两个子节点，铰链范围固定 ±30°</td>
+</tr>
+</tbody>
+</table></div>
+<p>根节点深度为 0，已有四条主枝的深度为 1，可扩展到深度 3。节点上限为 1 + 4 × (1 + 2 + 4) = 29。关节数量和连接位置可随拓扑变化，类型与角度限位没有单独搜索。窄空间同时改变三项几何边界，不能把差异单独归因于某一项。可直接比较<a href="../source/design_opt/cfg/crawler_speed8_original.yml">原空间</a>和<a href="../source/design_opt/cfg/crawler_speed8_narrow.yml">窄空间</a>的配置。</p>
+<h3>2.1　如何模拟负载</h3>
+<p><a href="../payload_eval.py">负载评估器</a>在身体设计完成后、控制阶段加噪重置前读取编译后的整机质量 M。在中心球体内均匀增加质量 ΔM，重新编译 MJCF，使中心球的转动惯量同步增加。代码检查质量与惯量，并核对关节限位、几何尺寸、位置与传动比保持不变。外形没有新增可见货箱，负载位置始终居中。</p>
+<ul>
+<li><strong>按比例加重</strong>取 ΔM = 0、0.25M、0.5M、M，回答相对于自身重量能承担多少。+100% 表示总质量翻倍。</li>
+<li><strong>统一货重</strong>取 ΔM = 1 kg，回答搬同一件货时哪一个模型表现较好。</li>
+<li><strong>初始身体对照</strong>跳过形态设计，直接在五节点身体上调用同一控制器。这个测试反映控制器对身体变化的敏感性。固定初始身体后从头训练一个专用控制器，仍是有待补充的公平对照。</li>
+</ul>
+<h3>2.2　统一训练预算</h3>
+<p>六组均从种子 4 独立初始化。每次至少采样 50,000 个训练环境步，10 个采样进程，批大小 2,048，每批采样后进行 10 轮 PPO 优化。策略与价值学习率为 5×10⁻⁵ 和 3×10⁻⁴，折扣因子 0.995，GAE 参数 0.95，裁剪系数 0.2，数值精度 FP64。训练用单张 RTX 5880 Ada，最终评估用 CPU。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>目标与空间</th>
+<th style="text-align: right;">完成轮数</th>
+<th style="text-align: right;">训练环境步</th>
+<th style="text-align: right;">训练时间（小时）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 原</td>
+<td style="text-align: right;">1,184</td>
+<td style="text-align: right;">60,011,928</td>
+<td style="text-align: right;">22.22</td>
+</tr>
+<tr>
+<td>2 窄</td>
+<td style="text-align: right;">1,187</td>
+<td style="text-align: right;">60,019,164</td>
+<td style="text-align: right;">20.70</td>
+</tr>
+<tr>
+<td>5 原</td>
+<td style="text-align: right;">1,173</td>
+<td style="text-align: right;">60,019,461</td>
+<td style="text-align: right;">23.57</td>
+</tr>
+<tr>
+<td>5 窄</td>
+<td style="text-align: right;">1,174</td>
+<td style="text-align: right;">60,040,071</td>
+<td style="text-align: right;">22.10</td>
+</tr>
+<tr>
+<td>8 原</td>
+<td style="text-align: right;">1,148</td>
+<td style="text-align: right;">60,031,596</td>
+<td style="text-align: right;">24.44</td>
+</tr>
+<tr>
+<td>8 窄</td>
+<td style="text-align: right;">1,160</td>
+<td style="text-align: right;">60,022,424</td>
+<td style="text-align: right;">25.56</td>
+</tr>
+</tbody>
+</table></div>
+<p>以完整一轮首次达到 6,000 万训练环境步为停止点，轮数上限 1,200。不同身体的回合长度不同，保留完整采样批次会造成少量超出。总计 <strong>7,026 轮、360,144,644 个训练环境步</strong>，包括设计步和控制步。原六组串行队列含组间评估用时约 139.39 小时，不含本次补测。<a href="../data/budget.csv">预算记录</a> · <a href="../data/training.csv">逐轮指标</a></p>
+<p><img alt="按训练环境步对齐的速度、回报、节点数" src="figures/learning.png" /></p>
+<p>2 m/s 的模型较早接近目标，但并未一直稳定。原空间第 773 轮约 3,923 万训练步时，训练内平均回报降至 719.62，跑满率只有 76.9%。5 m/s 窄空间第 1,085 轮平均速度还有 5.043 m/s，跑满率却只有 66.7%。这些异常保留在原始曲线中。后面的结果统一采用最终检查点。</p>
+<h2 id="part3">3　评估设计</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>评估</th>
+<th>重置种子</th>
+<th style="text-align: right;">回合数</th>
+<th>回答的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正式空载</td>
+<td>20000–20049</td>
+<td style="text-align: right;">6 × 50 = 300</td>
+<td>各模型最终的跟踪精度</td>
+</tr>
+<tr>
+<td>相对负载</td>
+<td>20000–20019</td>
+<td style="text-align: right;">6 × 4 × 20 = 480</td>
+<td>同一身体、同一重置状态下的负载影响</td>
+</tr>
+<tr>
+<td>固定 1 kg</td>
+<td>20000–20019</td>
+<td style="text-align: right;">6 × 20 = 120</td>
+<td>搬相同质量货物时的效果</td>
+</tr>
+<tr>
+<td>初始身体</td>
+<td>20000–20019</td>
+<td style="text-align: right;">6 × 20 = 120</td>
+<td>已学控制器换回初始身体的效果</td>
+</tr>
+</tbody>
+</table></div>
+<p>共 1,020 条评估记录。补测的空载回合与正式空载前 20 个种子重叠，不合并成 70 次独立样本。对同一模型核对权重、最终 XML 以及每次加噪重置后的状态摘要，确保每个负载条件使用同一初始状态。不同形态的自由度不同，跨模型只统一种子编号和噪声分布。视频回放单独验证，不增加样本数。</p>
+<p><strong>评价指标</strong></p>
+<ul>
+<li><strong>平均速度</strong>能说明整体偏快或偏慢。若机器人在 4 和 6 m/s 来回交替，均速恰好是 5 m/s，仍然每步错 1 m/s。因此主要指标用逐步绝对误差的平均值 MAE，跨速度时再除以目标速度得到相对 MAE。</li>
+<li><strong>跑满率</strong>为完整执行 1,000 控制步且未越界的回合比例。<strong>严格达标</strong>还要求该回合相对 MAE ≤ 10%。这是本报告设定的操作性标准，同时列出 5% 与 15% 的敏感性结果。</li>
+<li><strong>有效跟速时间占比</strong>为速度落在目标 ±20% 内的步数除以固定 1,000。提前结束后缺失的时间不算跟上。速度和 MAE 只按实际执行步计算，各回合等权。累计回报包含提前终止造成的得分损失。</li>
+<li>每个置信区间按回合有放回重采样 10,000 次，取均值的 2.5% 和 97.5% 分位。负载效应先按种子将加重值减去同批空载值，再重采样该差值。区间仅描述固定模型受重置扰动的影响，训练种子始终只有一个。</li>
+</ul>
+<h2 id="part4">4　空载结果与身体变化</h2>
+<h3>4.1　正式空载评估</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>目标与空间</th>
+<th style="text-align: right;">均速</th>
+<th>MAE 与 95% 区间（m/s）</th>
+<th style="text-align: right;">相对 MAE</th>
+<th style="text-align: right;">平均回报</th>
+<th style="text-align: right;">达标数（5% / 10% / 15%）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 原</td>
+<td style="text-align: right;">1.9896</td>
+<td>0.0327 [0.0318, 0.0339]</td>
+<td style="text-align: right;">1.64%</td>
+<td style="text-align: right;">995.28</td>
+<td style="text-align: right;">50 / 50 / 50</td>
+</tr>
+<tr>
+<td>2 窄</td>
+<td style="text-align: right;">1.9951</td>
+<td>0.0298 [0.0289, 0.0312]</td>
+<td style="text-align: right;">1.49%</td>
+<td style="text-align: right;">995.51</td>
+<td style="text-align: right;">50 / 50 / 50</td>
+</tr>
+<tr>
+<td>5 原</td>
+<td style="text-align: right;">5.1021</td>
+<td>0.2700 [0.2649, 0.2767]</td>
+<td style="text-align: right;">5.40%</td>
+<td style="text-align: right;">976.34</td>
+<td style="text-align: right;">5 / 50 / 50</td>
+</tr>
+<tr>
+<td>5 窄</td>
+<td style="text-align: right;">5.1608</td>
+<td>0.3615 [0.3555, 0.3677]</td>
+<td style="text-align: right;">7.23%</td>
+<td style="text-align: right;">965.31</td>
+<td style="text-align: right;">0 / 50 / 50</td>
+</tr>
+<tr>
+<td>8 原</td>
+<td style="text-align: right;">7.8803</td>
+<td>0.7267 [0.7196, 0.7340]</td>
+<td style="text-align: right;">9.08%</td>
+<td style="text-align: right;">943.97</td>
+<td style="text-align: right;">0 / 50 / 50</td>
+</tr>
+<tr>
+<td>8 窄</td>
+<td style="text-align: right;">8.1235</td>
+<td>0.7905 [0.7799, 0.8014]</td>
+<td style="text-align: right;">9.88%</td>
+<td style="text-align: right;">942.64</td>
+<td style="text-align: right;">0 / 32 / 50</td>
+</tr>
+</tbody>
+</table></div>
+<p>每组 50 次都跑满。低速时缩小尺寸范围只减少约 0.003 m/s 的 MAE。5 和 8 m/s 时，窄空间 MAE 分别增加约 0.092 和 0.064 m/s。8 m/s 窄空间尤其容易被平均数掩盖，组平均相对误差为 9.88%，但逐回合只有 32/50 达到 10% 标准。将容差放宽到 15% 后，两组均为 50/50。故应同时报告连续误差与达标率。<a href="../data/episodes/">300 回合记录</a></p>
+<h3>4.2　具体改变了哪些部件</h3>
+<p><img alt="五节点初始构型与六组最终设计的同尺度俯视图" src="figures/anatomy.png" /></p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>身体</th>
+<th style="text-align: right;">节点 / 铰链</th>
+<th>四条主枝各含节点</th>
+<th style="text-align: right;">平均杆长 m</th>
+<th style="text-align: right;">平均半径 m</th>
+<th style="text-align: right;">平均 gear</th>
+<th style="text-align: right;">空载 kg</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初始</td>
+<td style="text-align: right;">5 / 4</td>
+<td>1 / 1 / 1 / 1</td>
+<td style="text-align: right;">0.566</td>
+<td style="text-align: right;">0.0800</td>
+<td style="text-align: right;">150.0</td>
+<td style="text-align: right;">0.587</td>
+</tr>
+<tr>
+<td>2 原</td>
+<td style="text-align: right;">24 / 23</td>
+<td>6 / 5 / 7 / 5</td>
+<td style="text-align: right;">0.623</td>
+<td style="text-align: right;">0.0786</td>
+<td style="text-align: right;">56.8</td>
+<td style="text-align: right;">1.939</td>
+</tr>
+<tr>
+<td>2 窄</td>
+<td style="text-align: right;">21 / 20</td>
+<td>7 / 3 / 5 / 5</td>
+<td style="text-align: right;">0.572</td>
+<td style="text-align: right;">0.0819</td>
+<td style="text-align: right;">61.1</td>
+<td style="text-align: right;">1.712</td>
+</tr>
+<tr>
+<td>5 原</td>
+<td style="text-align: right;">25 / 24</td>
+<td>7 / 5 / 7 / 5</td>
+<td style="text-align: right;">0.607</td>
+<td style="text-align: right;">0.0844</td>
+<td style="text-align: right;">80.0</td>
+<td style="text-align: right;">2.204</td>
+</tr>
+<tr>
+<td>5 窄</td>
+<td style="text-align: right;">23 / 22</td>
+<td>7 / 5 / 5 / 5</td>
+<td style="text-align: right;">0.580</td>
+<td style="text-align: right;">0.0783</td>
+<td style="text-align: right;">76.1</td>
+<td style="text-align: right;">1.727</td>
+</tr>
+<tr>
+<td>8 原</td>
+<td style="text-align: right;">27 / 26</td>
+<td>7 / 5 / 7 / 7</td>
+<td style="text-align: right;">0.646</td>
+<td style="text-align: right;">0.0856</td>
+<td style="text-align: right;">126.0</td>
+<td style="text-align: right;">2.553</td>
+</tr>
+<tr>
+<td>8 窄</td>
+<td style="text-align: right;">29 / 28</td>
+<td>7 / 7 / 7 / 7</td>
+<td style="text-align: right;">0.578</td>
+<td style="text-align: right;">0.0818</td>
+<td style="text-align: right;">87.5</td>
+<td style="text-align: right;">2.268</td>
+</tr>
+</tbody>
+</table></div>
+<p>杆长按胶囊两端点的中心距计算，包含起点延伸。中央球体不参与杆长与半径的平均。每个模型的 50 份最终 XML 只有一种内容，表中每行对应一个确定构型。<a href="../data/bodies/">身体文件</a> · <a href="../results/body.csv">构型统计</a> · <a href="figures/render.png">仿真器斜视图</a></p>
+<p><strong>速度从 2 提到 8 m/s</strong> 时，原空间的节点数从 24 增至 27，平均 gear 从 56.8 增至 126.0。窄空间的杆长接近 0.58 m，节点数从 21 增至 29。高速窄空间的四条分枝全部长满，新增关节可能提供更多协调动作的机会，同时也增加姿态控制难度。单次训练无法拆分杆长、关节数和控制策略各自的贡献。</p>
+<p><strong>把控制器装回初始身体</strong> 后，六组平均前进速度仅 0.066–0.216 m/s，120 次严格达标均为零。其中 2 m/s 原空间控制器能让初始身体 20/20 跑满，但均速仅 0.110 m/s。这个现象支持身体和控制器需要匹配的解释。它无法排除初始身体经专门训练也可以跑得很好的可能。<a href="../data/initial.csv">初始身体对照</a></p>
+<h2 id="part5">5　新增负载评估</h2>
+<h3>5.1　逐档加重</h3>
+<p>下表每格为<strong>平均速度（m/s） / 跑满次数 / 严格达标次数</strong>。每格 20 次，每行使用同一对身体和控制器。此处的 0% 是本批重跑的对照。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>目标与空间</th>
+<th>空载</th>
+<th>加 25% 自重</th>
+<th>加 50% 自重</th>
+<th>加 100% 自重</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 原</td>
+<td>1.990 / 20 / 20</td>
+<td>1.986 / 20 / 20</td>
+<td>1.851 / 20 / 20</td>
+<td>1.576 / 20 / 0</td>
+</tr>
+<tr>
+<td>2 窄</td>
+<td>1.994 / 20 / 20</td>
+<td>1.958 / 20 / 20</td>
+<td>1.614 / 20 / 0</td>
+<td>1.070 / 14 / 0</td>
+</tr>
+<tr>
+<td>5 原</td>
+<td>5.099 / 20 / 20</td>
+<td>4.735 / 20 / 20</td>
+<td>4.139 / 20 / 0</td>
+<td>2.239 / 9 / 0</td>
+</tr>
+<tr>
+<td>5 窄</td>
+<td>5.156 / 20 / 20</td>
+<td>4.928 / 20 / 20</td>
+<td>4.423 / 20 / 0</td>
+<td>3.196 / 16 / 0</td>
+</tr>
+<tr>
+<td>8 原</td>
+<td>7.873 / 20 / 20</td>
+<td>7.405 / 20 / 7</td>
+<td>6.167 / 18 / 0</td>
+<td>3.754 / 8 / 0</td>
+</tr>
+<tr>
+<td>8 窄</td>
+<td>8.126 / 20 / 11</td>
+<td>7.408 / 20 / 13</td>
+<td>5.694 / 4 / 0</td>
+<td>3.252 / 0 / 0</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>轻载下不一定每一项都变差。</strong> 5 m/s 窄空间原本略快，均速 5.156 m/s。加 25% 自重后均速变为 4.928 m/s，MAE 从 0.364 降为 0.292 m/s。配对差值为 −0.072 m/s，95% 区间为 [−0.082, −0.063]。一种可能解释是轻载抵消了一部分超速。这个效果不普遍，8 m/s 窄空间同档的 MAE 差值约为 0.0001，区间 [−0.0275, 0.0355]，尽管达标数从 11 变为 13，也难说整体有改善。</p>
+<p><strong>中载下先出现跟速不足，再出现失稳。</strong> 加重 50% 时，2 m/s 原空间相对 MAE 为 8.60%，窄空间升至 20.66%，尽管都跑满了 20 次。5 m/s 两组同样都能跑满，窄空间有 19/20 次可满足 15% 容差，但在 10% 标准下为零。8 m/s 窄空间平均只执行 550 步，完整时间中只有 27.7% 处于速度容差带内，原空间为 42.7%。</p>
+<p><strong>重载失效有两种主要表现。</strong> 加重 100% 的 120 个回合中，67 次跑满却无一严格达标，另有 31 次倾角越界、22 次高度越界。高度越界包括过低和过高，不能一概解释为摔倒。此时原空间 2 m/s 组平均回报仍有 798.96，但 8 m/s 窄空间仅 74.95。逐回合数据与终止原因见<a href="../data/payload.csv">相对负载原始记录</a>，各档配对变化见<a href="../results/paired.csv">差值与区间</a>。</p>
+<h3>5.2　同样搬运 1 kg</h3>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>目标与空间</th>
+<th style="text-align: right;">1 kg 占自重</th>
+<th style="text-align: right;">均速</th>
+<th style="text-align: right;">MAE（m/s）</th>
+<th style="text-align: right;">平均回报</th>
+<th style="text-align: right;">跑满 / 达标（各 20 次）</th>
+<th style="text-align: right;">有效跟速时间</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 原</td>
+<td style="text-align: right;">51.6%</td>
+<td style="text-align: right;">1.839</td>
+<td style="text-align: right;">0.184</td>
+<td style="text-align: right;">949.02</td>
+<td style="text-align: right;">20 / 19</td>
+<td style="text-align: right;">91.7%</td>
+</tr>
+<tr>
+<td>2 窄</td>
+<td style="text-align: right;">58.4%</td>
+<td style="text-align: right;">1.493</td>
+<td style="text-align: right;">0.527</td>
+<td style="text-align: right;">732.38</td>
+<td style="text-align: right;">20 / 0</td>
+<td style="text-align: right;">43.0%</td>
+</tr>
+<tr>
+<td>5 原</td>
+<td style="text-align: right;">45.4%</td>
+<td style="text-align: right;">4.267</td>
+<td style="text-align: right;">0.750</td>
+<td style="text-align: right;">893.08</td>
+<td style="text-align: right;">20 / 0</td>
+<td style="text-align: right;">78.7%</td>
+</tr>
+<tr>
+<td>5 窄</td>
+<td style="text-align: right;">57.9%</td>
+<td style="text-align: right;">4.005</td>
+<td style="text-align: right;">1.026</td>
+<td style="text-align: right;">698.51</td>
+<td style="text-align: right;">16 / 0</td>
+<td style="text-align: right;">52.9%</td>
+</tr>
+<tr>
+<td>8 原</td>
+<td style="text-align: right;">39.2%</td>
+<td style="text-align: right;">6.732</td>
+<td style="text-align: right;">1.295</td>
+<td style="text-align: right;">877.06</td>
+<td style="text-align: right;">20 / 0</td>
+<td style="text-align: right;">73.3%</td>
+</tr>
+<tr>
+<td>8 窄</td>
+<td style="text-align: right;">44.1%</td>
+<td style="text-align: right;">6.527</td>
+<td style="text-align: right;">1.486</td>
+<td style="text-align: right;">754.20</td>
+<td style="text-align: right;">14 / 0</td>
+<td style="text-align: right;">57.5%</td>
+</tr>
+</tbody>
+</table></div>
+<p>为什么 5 m/s 的排名反转？按自重加 50% 时，原空间搬 1.102 kg，窄空间搬 0.864 kg。改为 1 kg 后，原空间的负担减轻，窄空间的负担加重。原空间 20 次都跑满，窄空间发生 3 次倾角越界和 1 次高度越界。固定货重与固定相对负担回答两个不同的问题，缺少任一口径都可能误导选择。<a href="../data/fixed_kg.csv">固定货重记录</a></p>
+<p>如果约束是运输 1 kg 且相对 MAE 不超过 10%，目前只建议优先验证 2 m/s 原空间。5 和 8 m/s 即使选择误差较低的原空间也未达到该标准。不能据此推算任意速度的最大载重。</p>
+<h2 id="part6">6　运动视频、动作解释与失败案例</h2>
+<section id="watch" aria-label="动作视频对照">
+<h3>同步观察同一个控制器</h3>
+<div class="bar">
+<label>目标速度 <select id="speed"><option>2</option><option>5</option><option selected>8</option></select> m/s</label>
+<label>尺寸范围 <select id="space"><option value="original">原空间</option><option value="narrow" selected>窄空间</option></select></label>
+<label>加重 <select id="load"><option value="50">50%</option><option value="100" selected>100%</option></select></label>
+</div>
+<div class="tiles">
+<figure><b>初始身体</b><video muted playsinline preload="metadata" controls></video><figcaption></figcaption></figure>
+<figure><b>最终身体 · 空载</b><video muted playsinline preload="metadata" controls></video><figcaption></figcaption></figure>
+<figure><b id="loaded">最终身体 · 加重</b><video muted playsinline preload="metadata" controls></video><figcaption></figcaption></figure>
+</div>
+<div class="bar"><button id="play">从头同步播放</button><button id="stop">全部暂停</button>
+<label>倍速 <select id="rate"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option></select></label>
+<span id="feedback" aria-live="polite"></span></div>
+<small>仅 8 m/s 窄空间提供 100% 加重的失败录像。短片在回合终止时停下。视频需与报告位于同一份解压目录中。</small>
+</section>
+<script>
+const movieData = {"speed2_narrow_0_20000.mp4": [1.997, 40.0], "speed2_narrow_50_20000.mp4": [1.648, 40.0], "speed2_narrow_initial_0_20000.mp4": [0.366, 0.56], "speed2_original_0_20000.mp4": [1.993, 40.0], "speed2_original_50_20000.mp4": [1.848, 40.0], "speed2_original_initial_0_20000.mp4": [0.16, 40.0], "speed5_narrow_0_20000.mp4": [5.121, 40.0], "speed5_narrow_50_20000.mp4": [4.351, 40.0], "speed5_narrow_initial_0_20000.mp4": [0.263, 0.44], "speed5_original_0_20000.mp4": [5.109, 40.0], "speed5_original_50_20000.mp4": [4.092, 40.0], "speed5_original_initial_0_20000.mp4": [0.01, 40.0], "speed8_narrow_0_20000.mp4": [8.074, 40.0], "speed8_narrow_100_20000.mp4": [3.519, 7.12], "speed8_narrow_50_20000.mp4": [6.206, 40.0], "speed8_narrow_initial_0_20000.mp4": [0.004, 40.0], "speed8_original_0_20000.mp4": [7.871, 40.0], "speed8_original_50_20000.mp4": [6.097, 40.0], "speed8_original_initial_0_20000.mp4": [0.347, 0.64]};
+const get = id => document.getElementById(id);
+const clips = Array.from(document.querySelectorAll('#watch video'));
+function pauseAll(){ clips.forEach(v=>v.pause()); }
+function update(){
+  pauseAll();
+  const t='speed'+get('speed').value+'_'+get('space').value;
+  const allowHeavy=t==='speed8_narrow';
+  get('load').options[1].disabled=!allowHeavy;
+  if(!allowHeavy) get('load').value='50';
+  const weight=get('load').value;
+  get('loaded').textContent='最终身体 · 加重 '+weight+'%';
+  ['initial_0','0',weight].forEach((part,i)=>{
+    const key=t+'_'+part+'_20000.mp4';
+    const [mean,sec]=movieData[key];
+    clips[i].src='video/'+key;
+    clips[i].nextElementSibling.textContent=mean.toFixed(2)+' m/s  ·  '+sec+' 秒';
+  });
+  get('feedback').textContent='';
+}
+for(const id of ['load','speed','space'])get(id).onchange=update;
+get('rate').onchange=()=>clips.forEach(v=>v.playbackRate=Number(get('rate').value));
+get('stop').onclick=pauseAll;
+get('play').onclick=async()=>{
+  try{
+    get('feedback').textContent='';
+    pauseAll();
+    for(const v of clips){v.currentTime=0;v.playbackRate=Number(get('rate').value);}
+    await Promise.all(clips.map(v=>v.play()));
+  }catch(e){get('feedback').textContent='请检查视频目录，或在下表单独打开 MP4。';}
+};
+update();
+</script>
+
+<p>下载仓库后可打开 <a href="#watch">HTML 报告</a> 同步播放，或从下表逐个查看 MP4。全部使用重置种子 20000，25 帧/秒，提前结束的片段保持原长。镜头跟随躯干，居中附加质量不改变外观。视频体现一次具体运动，不能据此推断总体成功率。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>目标与空间</th>
+<th>同策略驱动初始身体</th>
+<th>最终身体空载</th>
+<th>最终身体加 50%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 原</td>
+<td><a href="video/speed2_original_initial_0_20000.mp4">40 秒 · 0.16 m/s</a></td>
+<td><a href="video/speed2_original_0_20000.mp4">40 秒 · 1.99 m/s</a></td>
+<td><a href="video/speed2_original_50_20000.mp4">40 秒 · 1.85 m/s</a></td>
+</tr>
+<tr>
+<td>2 窄</td>
+<td><a href="video/speed2_narrow_initial_0_20000.mp4">0.56 秒 · 0.37 m/s</a></td>
+<td><a href="video/speed2_narrow_0_20000.mp4">40 秒 · 2.00 m/s</a></td>
+<td><a href="video/speed2_narrow_50_20000.mp4">40 秒 · 1.65 m/s</a></td>
+</tr>
+<tr>
+<td>5 原</td>
+<td><a href="video/speed5_original_initial_0_20000.mp4">40 秒 · 0.01 m/s</a></td>
+<td><a href="video/speed5_original_0_20000.mp4">40 秒 · 5.11 m/s</a></td>
+<td><a href="video/speed5_original_50_20000.mp4">40 秒 · 4.09 m/s</a></td>
+</tr>
+<tr>
+<td>5 窄</td>
+<td><a href="video/speed5_narrow_initial_0_20000.mp4">0.44 秒 · 0.26 m/s</a></td>
+<td><a href="video/speed5_narrow_0_20000.mp4">40 秒 · 5.12 m/s</a></td>
+<td><a href="video/speed5_narrow_50_20000.mp4">40 秒 · 4.35 m/s</a></td>
+</tr>
+<tr>
+<td>8 原</td>
+<td><a href="video/speed8_original_initial_0_20000.mp4">0.64 秒 · 0.35 m/s</a></td>
+<td><a href="video/speed8_original_0_20000.mp4">40 秒 · 7.87 m/s</a></td>
+<td><a href="video/speed8_original_50_20000.mp4">40 秒 · 6.10 m/s</a></td>
+</tr>
+<tr>
+<td>8 窄</td>
+<td><a href="video/speed8_narrow_initial_0_20000.mp4">40 秒 · 0.00 m/s</a></td>
+<td><a href="video/speed8_narrow_0_20000.mp4">40 秒 · 8.07 m/s</a></td>
+<td><a href="video/speed8_narrow_50_20000.mp4">40 秒 · 6.21 m/s</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>先看 2 m/s 原空间。</strong> 初始身体的四根短杆可以维持姿态，视频中前进缓慢，均速约 0.16 m/s。切换到 24 节点的最终身体后，机器人可以持续向前，空载均速约 1.99 m/s。按同种子的批量轨迹，去掉最初两秒后，空载速度标准差为 0.031 m/s，加重 50% 后升到 0.157 m/s，躯干倾角中位数由 12.1° 升至 24.5°。动作起伏更大，时间平均速度也降低。</p>
+<p><strong>再看 8 m/s 窄空间。</strong> 这个身体已达到可搜索的 29 节点上限。加 50% 时，表中的样例完整跑了 40 秒，但它是 20 次中仅有的 4 次完整回合之一。加 100% 后，同一重置种子下躯干倾角在第 178 步超过 60°，达到 61.52°。当时高度 1.888 m，仍在合法范围。仿真于 <strong>7.12 秒</strong>结束，回合均速只有 3.52 m/s。可直接对照<a href="video/speed8_narrow_0_20000.mp4">空载视频</a>和<a href="video/speed8_narrow_100_20000.mp4">加重 100% 的失败视频</a>。</p>
+<p><img alt="失败轨迹的速度、倾角与终止时间" src="figures/failure.png" /></p>
+<p>上述曲线来自<a href="../data/traces/">逐步轨迹</a>。完整动作统计见<a href="../results/motion.csv">动作指标</a>。本实验没有直接测量足端接触力、关节机械功或能耗，不能仅从视频断定某个特定关节导致了失稳。</p>
+<h3>数据核对与异常保留</h3>
+<ul>
+<li>空载重跑与原始评估的前 20 个种子逐一比较。最大单回合 MAE 差异约为 0.00431 m/s，最大均速差异约 0.03253 m/s，均出现在 5 m/s 窄空间。保留两个批次，不替换原值。负载差值使用补测同批空载为基准。<a href="../results/replay_drift.csv">重放差异</a></li>
+<li>19 段录像逐一完整解码，帧数均与对应批量回合步数一致。录像单独重跑，5 m/s 窄空间种子 20000 的空载录像均速约 5.121 m/s，批量回合约 5.153 m/s。视频表使用录像速度，统计表使用批量记录。当前证据不足以进一步定位数值漂移的来源。<a href="../data/videos.csv">逐视频核对表</a></li>
+<li>初始身体有 0.44、0.56、0.64 秒的短视频，均为实际倾角越界。完整保留这些样本，避免只展示成功动作。</li>
+</ul>
+<h2 id="part7">7　结论与下一步</h2>
+<ol>
+<li><strong>低速空载可以接受较窄的尺寸范围。</strong> 2 m/s 窄空间用 21 个节点实现了与原空间 24 节点相近的精度。增加货重后，原空间的优势更明显。</li>
+<li><strong>更多节点不能保证负载下稳定。</strong> 8 m/s 窄空间虽然长满四条主枝，却在 50% 自重下频繁提前终止。原空间的连杆更长，平均传动比更大，与较高的跑满率同时出现。由于形态和控制同时学习，不能把差异直接归因于某一个部件。</li>
+<li><strong>负载口径会改变模型选择。</strong> 5 m/s 的反转是最直接的证据。实际任务若规定货物重量，固定 kg 应作为主要测试，相对载荷作为补充。</li>
+<li><strong>现有证据仅覆盖一个训练种子、平地、中心载荷。</strong> 后续优先在 5 m/s 做两套尺寸范围 × 空载或 1 kg 训练 × 至少三个独立训练种子。对每个训练模型交叉测试 0 和 1 kg，比较枝长、节点、传动比和姿态稳定性。再补上固定初始骨架重新训练的对照，才能更可靠地判断哪种身体变化改善了载重能力。</li>
+</ol>
+<p><a href="../README.md">复算与复现指南</a> · <a href="../AGENTS.md">交接说明</a> · <a href="../NOTICE.md">上游代码与修改记录</a></p></main></body></html>

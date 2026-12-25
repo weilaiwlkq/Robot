@@ -17,7 +17,7 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def apply_load(env, fraction):
+def apply_load(env, fraction, absolute_kg=None):
     """Recompile the unchanged geometry with a heavier central sphere before reset."""
     xml = env.cur_xml_str
     root = ET.fromstring(xml)
@@ -27,7 +27,7 @@ def apply_load(env, fraction):
     root_id = model.body_name2id("0")
     mass = model.body_mass.copy()
     inertia = model.body_inertia.copy()
-    extra = mass.sum() * fraction
+    extra = mass.sum() * fraction if absolute_kg is None else absolute_kg
     if extra:
         center.set("mass", format(mass[root_id] + extra, ".17g"))
         xml = ET.tostring(root, encoding="unicode")
@@ -54,7 +54,9 @@ def main():
     p.add_argument("--out", type=Path, default=Path("test_runs"))
     p.add_argument("--count", type=int, default=20)
     p.add_argument("--start", type=int, default=20000)
-    p.add_argument("--loads", type=int, nargs="+", default=[0, 25, 50, 100])
+    loads = p.add_mutually_exclusive_group()
+    loads.add_argument("--kg", type=float, help="One fixed additional mass, replacing the percentage sweep")
+    loads.add_argument("--loads", type=int, nargs="+", default=[0, 25, 50, 100])
     p.add_argument("--initial", action="store_true", help="Control the initial body without design actions")
     p.add_argument("--record", type=int, nargs="*", default=[20000])
     p.add_argument("--video", action="store_true")
@@ -68,6 +70,9 @@ def main():
     from design_opt.agents.genesis_agent import tensorfy
     verify_source()
     assert args.task in TASKS and min(args.loads) >= 0
+    if args.kg is not None:
+        assert np.isfinite(args.kg) and args.kg > 0
+        args.loads = [None]
     torch.set_default_dtype(torch.float64)
     torch.set_num_threads(1)
     run = root / "runs" / (args.task + "-seed4")
@@ -89,18 +94,20 @@ def main():
     assert np.isclose(frame_dt, .04)
     control_start = env.transit_execution
     name = args.task + ("_initial" if args.initial else "")
+    if args.kg is not None:
+        name += f"_{args.kg:g}kg"
     reference = run / "evaluation/final/episodes.csv"
     official = {}
     if reference.exists() and not args.initial:
         with reference.open() as f:
             official = {int(r["seed"]): r for r in csv.DictReader(f)}
-    with (out / (name + ".csv")).open("w", newline="") as f, torch.no_grad():
+    with (out / (name + ".csv")).open("x", newline="") as f, torch.no_grad():
         writer = None
         design = None
         for seed in range(args.start, args.start + args.count):
             reset_hash = None
             for pct in args.loads:
-                tag = f"{name}_{pct}_{seed}"
+                tag = f"{name}_{pct}_{seed}" if pct is not None else f"{name}_{seed}"
                 seed_all(seed)
                 env.seed(seed)
                 state = env.reset()
@@ -108,7 +115,7 @@ def main():
 
                 def start_control():
                     meta["design_hash"] = digest(env.cur_xml_str.encode())
-                    mass, extra, xml = apply_load(env, pct / 100)
+                    mass, extra, xml = apply_load(env, (pct or 0) / 100, args.kg)
                     meta.update(mass_kg=mass, extra_kg=extra)
                     if seed in args.record:
                         (out / (tag + ".xml")).write_text(xml)
@@ -164,14 +171,14 @@ def main():
                 reason = ("complete" if full else "height" if z[-1] <= 0 or z[-1] >= 2
                           else "tilt" if angle[-1] >= 60 else "other")
                 row = dict(task=args.task, body="initial" if args.initial else "designed",
-                           seed=seed, load_pct=pct, target=target, steps=len(v), full=int(full),
+                           seed=seed, load_pct=pct if pct is not None else 100 * meta["extra_kg"] / meta["mass_kg"], target=target, steps=len(v), full=int(full),
                            reason=reason, speed=v.mean(), mae=rel.mean()*target, rel_mae=rel.mean(),
                            in20_fixed=np.sum(rel <= .2)/duration, ret=rewards.sum(),
                            max_tilt=angle.max(), final_height=z[-1], ctrl_cost=cost.mean(),
                            success=int(full and rel.mean() <= .10), **meta, model_hash=digest(weights))
                 # Record replay drift instead of dropping any divergent reset.
                 row["delta_reference"] = ""
-                if not pct and seed in official:
+                if pct == 0 and seed in official:
                     row["delta_reference"] = row["mae"] - float(official[seed]["speed_mae"])
                 if writer is None:
                     writer = csv.DictWriter(f, fieldnames=list(row))

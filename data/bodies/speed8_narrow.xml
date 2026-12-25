@@ -1,0 +1,174 @@
+<mujoco model="ant">
+  <asset>
+    <!-- <texture name="skybox" type="skybox" builtin="flat" rgb1="1 1 1" width="800" height="800" />
+    <texture name="grid" type="2d" builtin="flat" rgb1="0.8 0.8 0.8" width="300" height="300" mark="edge"/>
+    <material name="grid" texture="grid"/>
+    <material name="self" rgba=".7 .5 .3 1"/> -->
+    <texture name="skybox" type="skybox" builtin="gradient" rgb1=".2 .3 .4" rgb2="0 0 0" width="800" height="800" mark="random" markrgb="1 1 1"/>
+    <texture name="grid" type="2d" builtin="checker" rgb1=".2 .1 .2" rgb2=".3 .2 .3" width="300" height="300" mark="edge" markrgb=".3 .2 .3"/>
+    <material name="grid" texture="grid" texrepeat="1 1" texuniform="true" reflectance=".2"/>
+    <material name="self" rgba=".7 .5 .3 1"/>
+  </asset>
+  <visual>
+    <headlight ambient=".4 .4 .4" diffuse=".8 .8 .8" specular="0.1 0.1 0.1"/>
+    <map znear=".001"/>
+    <quality shadowsize="16384"/>
+  </visual>
+  <compiler angle="degree" coordinate="global" inertiafromgeom="true"/>
+  <option integrator="RK4" timestep="0.01"/>
+  <default>
+    <joint armature="1" damping="1" limited="true"/>
+    <geom conaffinity="0" condim="3" density="5.0" friction="1 0.5 0.5" margin="0.01" rgba=".7 .5 .3 1"/>
+  </default>
+  <worldbody>
+    <light cutoff="100" diffuse="1 1 1" dir="0.3 0 -1.3" directional="true" exponent="1" pos="-30 0 130" specular=".1 .1 .1"/>
+    <geom conaffinity="1" condim="3" name="floor" pos="0 0 0" rgba="1 1 1 1" size="200 200 .125" type="plane" material="grid"/>
+    <body name="0" pos="0 0 0">
+      <camera name="track" mode="trackcom" pos="0 -3 0.3" xyaxes="1 0 0 0 0 1"/>
+      <geom pos="0 0 0" size="0.25" type="sphere"/>
+      <joint armature="0" damping="0" limited="false" margin="0.01" name="0_joint" pos="0 0 0" type="free"/>
+      <body name="1" pos="0 0 0">
+        <joint axis="-0.707107 0.707107 0" name="1_joint" pos="0 0 0" range="-30 30" type="hinge"/>
+        <geom fromto="-0.000925 -0.000931 0 0.442264 0.445448 0" size="0.074354" type="capsule"/>
+        <body name="11" pos="0.442264 0.445448 0">
+          <joint axis="-0.707107 0.707107 0" name="11_joint" pos="0.442264 0.445448 0" range="-30 30" type="hinge"/>
+          <geom fromto="0.442012 0.445238 0 0.853866 0.788374 0" size="0.078479" type="capsule"/>
+          <body name="111" pos="0.853866 0.788374 0">
+            <joint axis="-0.707107 0.707107 0" name="111_joint" pos="0.853866 0.788374 0" range="-30 30" type="hinge"/>
+            <geom fromto="0.853378 0.787748 0 1.205051 1.238254 0" size="0.084972" type="capsule"/>
+          </body>
+          <body name="211" pos="0.853866 0.788374 0">
+            <joint axis="-0.707107 0.707107 0" name="211_joint" pos="0.853866 0.788374 0" range="-30 30" type="hinge"/>
+            <geom fromto="0.85126 0.7863 0 1.293622 1.138414 0" size="0.086545" type="capsule"/>
+          </body>
+        </body>
+        <body name="21" pos="0.442264 0.445448 0">
+          <joint axis="-0.707107 0.707107 0" name="21_joint" pos="0.442264 0.445448 0" range="-30 30" type="hinge"/>
+          <geom fromto="0.442234 0.445418 0 0.783762 0.793221 0" size="0.080343" type="capsule"/>
+          <body name="121" pos="0.783762 0.793221 0">
+            <joint axis="-0.707107 0.707107 0" name="121_joint" pos="0.783762 0.793221 0" range="-30 30" type="hinge"/>
+            <geom fromto="0.783761 0.793221 0 1.214926 0.893793 0" size="0.082887" type="capsule"/>
+          </body>
+          <body name="221" pos="0.783762 0.793221 0">
+            <joint axis="-0.707107 0.707107 0" name="221_joint" pos="0.783762 0.793221 0" range="-30 30" type="hinge"/>
+            <geom fromto="0.782628 0.791987 0 1.167578 1.21096 0" size="0.074195" type="capsule"/>
+          </body>
+        </body>
+      </body>
+      <body name="2" pos="0 0 0">
+        <joint axis="-0.707107 -0.707107 0" name="2_joint" pos="0 0 0" range="-30 30" type="hinge"/>
+        <geom fromto="0.005864 -0.005933 0 -0.44355 0.448727 0" size="0.077458" type="capsule"/>
+        <body name="12" pos="-0.44355 0.448727 0">
+          <joint axis="-0.707107 -0.707107 0" name="12_joint" pos="-0.44355 0.448727 0" range="-30 30" type="hinge"/>
+          <geom fromto="-0.438243 0.441412 0 -0.757862 0.881956 0" size="0.084093" type="capsule"/>
+          <body name="112" pos="-0.757862 0.881956 0">
+            <joint axis="-0.707107 -0.707107 0" name="112_joint" pos="-0.757862 0.881956 0" range="-30 30" type="hinge"/>
+            <geom fromto="-0.75774 0.881868 0 -1.029374 1.076824 0" size="0.087324" type="capsule"/>
+          </body>
+          <body name="212" pos="-0.757862 0.881956 0">
+            <joint axis="-0.707107 -0.707107 0" name="212_joint" pos="-0.757862 0.881956 0" range="-30 30" type="hinge"/>
+            <geom fromto="-0.756813 0.88077 0 -1.102504 1.271518 0" size="0.087064" type="capsule"/>
+          </body>
+        </body>
+        <body name="22" pos="-0.44355 0.448727 0">
+          <joint axis="-0.707107 -0.707107 0" name="22_joint" pos="-0.44355 0.448727 0" range="-30 30" type="hinge"/>
+          <geom fromto="-0.436847 0.442027 0 -0.893545 0.898522 0" size="0.074498" type="capsule"/>
+          <body name="122" pos="-0.893545 0.898522 0">
+            <joint axis="-0.707107 -0.707107 0" name="122_joint" pos="-0.893545 0.898522 0" range="-30 30" type="hinge"/>
+            <geom fromto="-0.891366 0.896319 0 -1.338386 1.348226 0" size="0.083742" type="capsule"/>
+          </body>
+          <body name="222" pos="-0.893545 0.898522 0">
+            <joint axis="-0.707107 -0.707107 0" name="222_joint" pos="-0.893545 0.898522 0" range="-30 30" type="hinge"/>
+            <geom fromto="-0.892928 0.898024 0 -1.331339 1.251449 0" size="0.083244" type="capsule"/>
+          </body>
+        </body>
+      </body>
+      <body name="3" pos="0 0 0">
+        <joint axis="0.707107 -0.707107 0" name="3_joint" pos="0 0 0" range="-30 30" type="hinge"/>
+        <geom fromto="0.004955 0.004937 0 -0.44954 -0.447992 0" size="0.080393" type="capsule"/>
+        <body name="13" pos="-0.44954 -0.447992 0">
+          <joint axis="0.707107 -0.707107 0" name="13_joint" pos="-0.44954 -0.447992 0" range="-30 30" type="hinge"/>
+          <geom fromto="-0.449026 -0.447469 0 -0.891892 -0.897831 0" size="0.081621" type="capsule"/>
+          <body name="113" pos="-0.891892 -0.897831 0">
+            <joint axis="0.707107 -0.707107 0" name="113_joint" pos="-0.891892 -0.897831 0" range="-30 30" type="hinge"/>
+            <geom fromto="-0.891889 -0.897827 0 -1.333678 -1.344893 0" size="0.085315" type="capsule"/>
+          </body>
+          <body name="213" pos="-0.891892 -0.897831 0">
+            <joint axis="0.707107 -0.707107 0" name="213_joint" pos="-0.891892 -0.897831 0" range="-30 30" type="hinge"/>
+            <geom fromto="-0.891463 -0.897376 0 -1.314885 -1.347345 0" size="0.08587" type="capsule"/>
+          </body>
+        </body>
+        <body name="23" pos="-0.44954 -0.447992 0">
+          <joint axis="0.707107 -0.707107 0" name="23_joint" pos="-0.44954 -0.447992 0" range="-30 30" type="hinge"/>
+          <geom fromto="-0.449181 -0.447638 0 -0.894884 -0.886957 0" size="0.081423" type="capsule"/>
+          <body name="123" pos="-0.894884 -0.886957 0">
+            <joint axis="0.707107 -0.707107 0" name="123_joint" pos="-0.894884 -0.886957 0" range="-30 30" type="hinge"/>
+            <geom fromto="-0.894854 -0.886921 0 -1.253341 -1.326305 0" size="0.084165" type="capsule"/>
+          </body>
+          <body name="223" pos="-0.894884 -0.886957 0">
+            <joint axis="0.707107 -0.707107 0" name="223_joint" pos="-0.894884 -0.886957 0" range="-30 30" type="hinge"/>
+            <geom fromto="-0.881792 -0.873578 0 -1.333663 -1.335358 0" size="0.085646" type="capsule"/>
+          </body>
+        </body>
+      </body>
+      <body name="4" pos="0 0 0">
+        <joint axis="0.707107 0.707107 0" name="4_joint" pos="0 0 0" range="-30 30" type="hinge"/>
+        <geom fromto="-0.000332 0.000334 0 0.444126 -0.446674 0" size="0.085191" type="capsule"/>
+        <body name="14" pos="0.444126 -0.446674 0">
+          <joint axis="0.707107 0.707107 0" name="14_joint" pos="0.444126 -0.446674 0" range="-30 30" type="hinge"/>
+          <geom fromto="0.441157 -0.443708 0 0.890149 -0.892303 0" size="0.078133" type="capsule"/>
+          <body name="114" pos="0.890149 -0.892303 0">
+            <joint axis="0.707107 0.707107 0" name="114_joint" pos="0.890149 -0.892303 0" range="-30 30" type="hinge"/>
+            <geom fromto="0.889818 -0.891963 0 1.322339 -1.335749 0" size="0.080251" type="capsule"/>
+          </body>
+          <body name="214" pos="0.890149 -0.892303 0">
+            <joint axis="0.707107 0.707107 0" name="214_joint" pos="0.890149 -0.892303 0" range="-30 30" type="hinge"/>
+            <geom fromto="0.890149 -0.892302 0 1.316866 -1.33975 0" size="0.083727" type="capsule"/>
+          </body>
+        </body>
+        <body name="24" pos="0.444126 -0.446674 0">
+          <joint axis="0.707107 0.707107 0" name="24_joint" pos="0.444126 -0.446674 0" range="-30 30" type="hinge"/>
+          <geom fromto="0.444126 -0.446674 0 0.826438 -0.889334 0" size="0.079029" type="capsule"/>
+          <body name="124" pos="0.826438 -0.889334 0">
+            <joint axis="0.707107 0.707107 0" name="124_joint" pos="0.826438 -0.889334 0" range="-30 30" type="hinge"/>
+            <geom fromto="0.825078 -0.88667 0 1.055628 -1.338506 0" size="0.078808" type="capsule"/>
+          </body>
+          <body name="224" pos="0.826438 -0.889334 0">
+            <joint axis="0.707107 0.707107 0" name="224_joint" pos="0.826438 -0.889334 0" range="-30 30" type="hinge"/>
+            <geom fromto="0.825624 -0.888054 0 1.112295 -1.338874 0" size="0.081687" type="capsule"/>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="1_joint" gear="166.831712" name="1_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="2_joint" gear="102.647698" name="2_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="3_joint" gear="63.915472" name="3_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="4_joint" gear="110.650922" name="4_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="11_joint" gear="130.534664" name="11_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="12_joint" gear="133.654739" name="12_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="13_joint" gear="74.623496" name="13_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="14_joint" gear="77.07703" name="14_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="21_joint" gear="63.43355" name="21_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="22_joint" gear="85.478507" name="22_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="23_joint" gear="44.183179" name="23_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="24_joint" gear="116.436165" name="24_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="111_joint" gear="65.414473" name="111_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="112_joint" gear="124.825608" name="112_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="113_joint" gear="27.751477" name="113_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="114_joint" gear="100.563584" name="114_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="211_joint" gear="51.965344" name="211_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="212_joint" gear="182.229669" name="212_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="213_joint" gear="46.575088" name="213_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="214_joint" gear="160.132516" name="214_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="121_joint" gear="147.705128" name="121_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="122_joint" gear="47.088243" name="122_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="123_joint" gear="63.354542" name="123_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="124_joint" gear="27.980698" name="124_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="221_joint" gear="66.421335" name="221_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="222_joint" gear="45.088022" name="222_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="223_joint" gear="42.04783" name="223_joint"/>
+    <motor ctrllimited="true" ctrlrange="-1.0 1.0" joint="224_joint" gear="81.282841" name="224_joint"/>
+  </actuator>
+</mujoco>

@@ -1,0 +1,199 @@
+{
+  "checkpoint": "latest",
+  "epoch": 1000,
+  "train_seed": 4,
+  "test_seeds": [
+    10000,
+    10019
+  ],
+  "episodes": [
+    {
+      "seed": 10000,
+      "return_value": 11085.014328970847,
+      "mean_speed": 11.085037302783741,
+      "steps": 1000,
+      "full_horizon": true,
+      "body_nodes": 25,
+      "hinges": 24
+    },
+    {
+      "seed": 10001,
+      "return_value": 11137.271176427505,
+      "mean_speed": 11.137294192157599,
+      "steps": 1000,
+      "full_horizon": true,
+      "body_nodes": 25,
+      "hinges": 24
+    },
+    {
+      "seed": 10002,
+      "return_value": 10969.442405503598,
+      "mean_speed": 10.969465562962966,
+      "steps": 1000,
+      "full_horizon": true,
+      "body_nodes": 25,
+      "hinges": 24
+    },
+    {
+      "seed": 10003,
+      "return_value": 11013.1028034606,
+      "mean_speed": 11.013125904656503,
+      "steps": 1000,
+      "full_horizon": true,
+      "body_nodes": 25,
+      "hinges": 24
+    },
+    {
+      "seed": 10004,
+      "return_value": 10987.26330712338,
+      "mean_speed": 10.987286693370628,
+      "steps": 1000,
+      "full_horizon": true,
+      "body_nodes": 25,
+      "hinges": 24
+    },
+    {
+      "seed": 10005,
+      "return_value": 11378.260117192687,
+      "mean_speed": 11.378283675729948,
+      "steps": 1000,
+      "full_horizon": true,
+      "body_nodes": 25,
+      "hinges": 24
+    },
+    {
+      "seed": 10006,
+      "return_value": 11237.391596446569,
+      "mean_speed": 11.237414992094482,
+      "steps": 1000,
+      "full_horizon": true,
+      "body_nodes": 25,
+      "hinges": 24
+    },
+    {
+      "seed": 10007,
+      "return_value": 11155.27626632275,
+      "mean_speed": 11.155299604680703,
+      "steps": 1000,
+      "full_horizon": true,
+      "body_nodes": 25,
+      "hinges": 24
+    },
+    {
+      "seed": 10008,
+      "return_value": 11119.360445605706,
+      "mean_speed": 11.119384228206092,
+      "steps": 1000,
+      "full_horizon": true,
+      "body_nodes": 25,
+      "hinges": 24
+    },
+    {
+      "seed": 10009,
+      "return_value": 11087.166494992482,
+      "mean_speed": 11.087189908749155,
+      "steps": 1000,
+      "full_horizon": true,
+      "body_nodes": 25,
+      "hinges": 24
+    },
+    {
+      "seed": 10010,
+      "return_value": 11130.293565254548,
+      "mean_speed": 11.130316792678114,
+      "steps": 1000,
+      "full_horizon": true,
+      "body_nodes": 25,
+      "hinges": 24
+    },
+    {
+      "seed": 10011,
+      "return_value": 11131.114744739642,
+      "mean_speed": 11.13113800288408,
+      "steps": 1000,
+      "full_horizon": true,
+      "body_nodes": 25,
+      "hinges": 24
+    },
+    {
+      "seed": 10012,
+      "return_value": 11088.047326689546,
+      "mean_speed": 11.088070658351745,
+      "steps": 1000,
+      "full_horizon": true,
+      "body_nodes": 25,
+      "hinges": 24
+    },
+    {
+      "seed": 10013,
+      "return_value": 11105.557513281768,
+      "mean_speed": 11.1055809032947,
+      "steps": 1000,
+      "full_horizon": true,
+      "body_nodes": 25,
+      "hinges": 24
+    },
+    {
+      "seed": 10014,
+      "return_value": 10951.259568304502,
+      "mean_speed": 10.951283431451353,
+      "steps": 1000,
+      "full_horizon": true,
+      "body_nodes": 25,
+      "hinges": 24
+    },
+    {
+      "seed": 10015,
+      "return_value": 11102.799232045641,
+      "mean_speed": 11.10282279277289,
+      "steps": 1000,
+      "full_horizon": true,
+      "body_nodes": 25,
+      "hinges": 24
+    },
+    {
+      "seed": 10016,
+      "return_value": 11347.674301728968,
+      "mean_speed": 11.347697648273497,
+      "steps": 1000,
+      "full_horizon": true,
+      "body_nodes": 25,
+      "hinges": 24
+    },
+    {
+      "seed": 10017,
+      "return_value": 11177.281543346171,
+      "mean_speed": 11.177304904526034,
+      "steps": 1000,
+      "full_horizon": true,
+      "body_nodes": 25,
+      "hinges": 24
+    },
+    {
+      "seed": 10018,
+      "return_value": 11107.281563488847,
+      "mean_speed": 11.107305045344587,
+      "steps": 1000,
+      "full_horizon": true,
+      "body_nodes": 25,
+      "hinges": 24
+    },
+    {
+      "seed": 10019,
+      "return_value": 10956.559558229805,
+      "mean_speed": 10.956582651105935,
+      "steps": 1000,
+      "full_horizon": true,
+      "body_nodes": 25,
+      "hinges": 24
+    }
+  ],
+  "means": {
+    "return_value": 11113.370892957779,
+    "mean_speed": 11.11339424480374,
+    "steps": 1000.0,
+    "full_horizon": 1.0,
+    "body_nodes": 25.0,
+    "hinges": 24.0
+  }
+}
