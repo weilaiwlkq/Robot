@@ -1,0 +1,50 @@
+env_name: ant
+agent_specs:
+  batch_design: true
+gamma: 0.995
+tau: 0.95
+policy_specs:
+  control_log_std: -0.5
+robot_param_scale: 1
+skel_transform_nsteps: 5
+done_condition:
+  max_ang: 60
+obs_specs:
+  attr:
+  - depth
+  sim: []
+  design: true
+  clip_qvel: true
+  use_projected_params: true
+  use_body_ind: true
+max_body_depth: 4
+add_body_condition:
+  max_nchild: 2
+robot:
+  param_mapping: sin
+  no_root_offset: true
+  body_params:
+    offset:
+      type: xy
+      lb:
+      - -0.45
+      - -0.45
+      ub:
+      - 0.45
+      - 0.45
+  joint_params: {}
+  geom_params:
+    size:
+      lb: 0.06
+      ub: 0.09
+    ext_start:
+      lb: 0.0
+      ub: 0.1
+  actuator_params:
+    gear:
+      lb: 20
+      ub: 400
+reward_specs:
+  target_speed: 2.0
+  speed_sigma: 1.0
+  ctrl_cost_coeff: 0.0001

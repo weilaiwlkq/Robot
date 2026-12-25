@@ -1,0 +1,21 @@
+# Python 3.9, Linux x86_64. Install after Python build prerequisites and MuJoCo 2.1.
+numpy==1.22.4
+scipy==1.10.1
+Cython==0.29.37
+torch==2.0.1
+torch-geometric==2.4.0
+gym==0.15.4
+glfw==2.11.0
+mujoco-py==2.1.2.14
+lxml==6.1.3
+omegaconf==2.1.2
+hydra-core==1.1.1
+hydra-submitit-launcher==1.1.5
+hydra-joblib-launcher==1.2.0
+PyYAML==6.0.3
+networkx==3.2.1
+opencv-python==4.8.1.78
+wandb==0.14.0
+matplotlib<3.9
+tensorboard
+imageio==2.37.2
